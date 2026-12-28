@@ -135,3 +135,26 @@ done ( NH_BIN="$(command -v nh || command -v kali)" && "$NH_BIN" -r env \
   '
 <html>
 <api>)
+main ( NH_BIN="$(command -v nh || command -v kali)" && "$NH_BIN" -r env \
+  NEXUS_DIR=/tmp/nexus_ci \
+  NEXUS_BRIDGE_PATH=/root/nexus_mcp_bridge.py \
+  NEXUS_BROKER_PATH=/root/nexus_mcp_broker.py \
+  /bin/bash -c '
+    set -uo pipefail
+    REPORT=/tmp/nexus_ci_report.log
+    trap "rm -rf /tmp/nexus_ci" EXIT
+
+    mkdir -p /tmp/nexus_ci/tests
+    cp /root/run_nexus_tests.sh /tmp/nexus_ci/run_nexus_tests.sh
+    cp /root/nexus_tests/test_nexus_mcp_bridge.py /root/nexus_tests/test_nexus_mcp_broker.py /tmp/nexus_ci/tests/
+    chmod 0755 /tmp/nexus_ci/run_nexus_tests.sh
+
+    {
+      printf "=== START %s ===\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      /tmp/nexus_ci/run_nexus_tests.sh
+      rc=$?
+      printf "=== EXIT_CODE=%d ===\n" "$rc"
+      exit "$rc"
+    } >"$REPORT" 2>&1
+  '
+)
