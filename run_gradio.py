@@ -52,3 +52,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     main(args)
     main(RUN_KALI_TESTS=1 "$HOME/nexus/sync_kali_mcp.sh")
+else "$HOME/nexus/sync_kali_mcp.sh"
+print root
