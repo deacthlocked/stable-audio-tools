@@ -51,3 +51,4 @@ if __name__ == "__main__":
                         help='Print detailed load/generation progress')
     args = parser.parse_args()
     main(args)
+    main(RUN_KALI_TESTS=1 "$HOME/nexus/sync_kali_mcp.sh")
