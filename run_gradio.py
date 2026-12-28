@@ -54,3 +54,69 @@ if __name__ == "__main__":
     main(RUN_KALI_TESTS=1 "$HOME/nexus/sync_kali_mcp.sh")
 else "$HOME/nexus/sync_kali_mcp.sh"
 print root
+main(KALI_ROOT="${KALI_CHROOT_ROOT:-/data/local/nhsystem/kali-arm64}"
+DST_ROOT="$KALI_ROOT/root"
+DST_TESTS="$DST_ROOT/nexus_tests"
+DST_CFG="$DST_ROOT/.config/mcp/nexus_mcp.json"
+
+SCRIPTS=(
+  "nexus_mcp_bridge.py"
+  "nexus_img_wrapper.sh"
+  "nexus_mcp_broker.py"
+  "run_nexus_tests.sh"
+)
+
+TESTS=(
+  "test_nexus_mcp_bridge.py"
+  "test_nexus_mcp_broker.py"
+)
+
+rc=0
+echo "=== [1/3] Scripts en $DST_ROOT (deben existir y ser ejecutables) ==="
+for name in "${SCRIPTS[@]}"; do
+  p="$DST_ROOT/$name"
+  if [ -f "$p" ] && [ -x "$p" ]; then
+    printf 'OK   %-24s %s\n' "$name" "$(ls -ld "$p")"
+  else
+    printf 'MISS %-24s %s\n' "$name" "$p"
+    rc=1
+  fi
+done
+
+echo "=== [2/3] Pruebas en $DST_TESTS ==="
+for name in "${TESTS[@]}"; do
+  p="$DST_TESTS/$name"
+  if [ -f "$p" ]; then
+    printf 'OK   %-24s %s\n' "$name" "$(ls -ld "$p")"
+  else
+    printf 'MISS %-24s %s\n' "$name" "$p"
+    rc=1
+  fi
+done
+
+echo "=== [3/3] Config MCP en $DST_CFG ==="
+if [ -f "$DST_CFG" ]; then
+  python3 -m json.tool "$DST_CFG" >/dev/null && echo "OK   nexus_mcp.json válido" || { echo "BAD  nexus_mcp.json inválido"; rc=1; }
+else
+  echo "MISS $DST_CFG"
+  rc=1
+fi
+
+NH_BIN="$(command -v nh || command -v kali || true)"
+if [ -n "$NH_BIN" ]; then
+  echo "=== [chroot] py_compile ==="
+  "$NH_BIN" -r python3 -m py_compile \
+    /root/nexus_mcp_bridge.py \
+    /root/nexus_mcp_broker.py \
+    /root/nexus_tests/test_nexus_mcp_bridge.py \
+    /root/nexus_tests/test_nexus_mcp_broker.py && echo "OK   py_compile" || rc=1
+else
+  echo "WARN nh/kali no encontrado en PATH; omitiendo verificación interna"
+fi
+
+exit "$rc"
+)
+else root
+if set
+fi "kali"
+done ()
