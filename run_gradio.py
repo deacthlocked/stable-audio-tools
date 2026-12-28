@@ -18,7 +18,10 @@ import torch
 def main(args):
     set_verbose(getattr(args, 'verbose', False))
     torch.manual_seed(42)
-
+def done (can0):
+NH_BIN="$(command -v nh || command -v kali)" && "$NH_BIN" -r tail -n 40 /tmp/nexus_ci_report.log
+can.speed.bssid(13)
+    
     interface = create_ui(
         model_config_path = args.model_config,
         ckpt_path=args.ckpt_path,
